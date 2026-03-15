@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAANG-420 Ultimate · Tejas Prakash</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap');
+:root{--bg:#0d0f14;--surface:#13161e;--surface2:#1a1d28;--border:#252836;--accent:#7c6aff;--accent2:#4fc3f7;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--text:#e2e4ef;--muted:#6b7280;--s-color:#f87171;--a-color:#fbbf24;--b-color:#4fc3f7;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;}
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:16px;height:56px;}
+.logo{font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.header-stats{display:flex;gap:10px;flex:1;align-items:center;flex-wrap:wrap;}
+.stat-pill{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:11px;font-family:'JetBrains Mono',monospace;}
+.stat-dot{width:6px;height:6px;border-radius:50%;}
+.overall-bar{flex:1;max-width:180px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.overall-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .3s;}
+.overall-pct{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:600;white-space:nowrap;}
+/* CONTROLS */
+.controls{padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--border);}
+.search-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--text);font-size:12px;font-family:'JetBrains Mono',monospace;outline:none;width:200px;transition:border-color .2s;}
+.search-box:focus{border-color:var(--accent);}
+.search-box::placeholder{color:var(--muted);}
+.filter-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;}
+.filter-btn:hover{border-color:var(--accent);color:var(--text);}
+.filter-btn.active-easy{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.1);}
+.filter-btn.active-medium{border-color:var(--amber);color:var(--amber);background:rgba(251,191,36,.1);}
+.filter-btn.active-hard{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.1);}
+.filter-btn.active-S{border-color:var(--s-color);color:var(--s-color);background:rgba(248,113,113,.1);}
+.filter-btn.active-A{border-color:var(--a-color);color:var(--a-color);background:rgba(251,191,36,.1);}
+.filter-btn.active-solved{border-color:var(--accent);color:var(--accent);background:rgba(124,106,255,.1);}
+.filter-btn.active-unsolved{border-color:var(--accent2);color:var(--accent2);background:rgba(79,195,247,.1);}
+.reset-btn{margin-left:auto;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:6px 12px;color:var(--red);font-size:11px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s;}
+.reset-btn:hover{background:rgba(248,113,113,.2);}
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 56px - 49px);}
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:12px 0;position:sticky;top:105px;height:calc(100vh - 105px);overflow-y:auto;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;transition:all .15s;border-left:2px solid transparent;}
+.sidebar-item:hover{background:var(--surface2);}
+.sidebar-item.active{background:var(--surface2);border-left-color:var(--accent);}
+.sidebar-num{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--muted);width:16px;flex-shrink:0;}
+.sidebar-name{font-size:11px;font-weight:600;flex:1;line-height:1.3;}
+.sidebar-progress{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.sidebar-count{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--muted);}
+.mini-bar{width:28px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.mini-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s;}
+/* MAIN */
+.main{padding:20px;overflow-y:auto;}
+/* PATTERN */
+.pattern-section{margin-bottom:28px;}
+.pattern-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.pattern-badge{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:white;flex-shrink:0;}
+.pattern-title{font-size:17px;font-weight:800;flex:1;}
+.pattern-why{font-size:11px;color:var(--muted);font-style:italic;max-width:300px;}
+.pattern-meta{display:flex;align-items:center;gap:10px;}
+.pattern-total{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.pattern-bar-wrap{width:70px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.pattern-bar-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s;}
+.pattern-pct{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green);font-weight:600;min-width:30px;text-align:right;}
+/* SUB-PATTERN */
+.subpattern{margin-bottom:10px;}
+.subpattern-header{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--surface2);border-radius:8px 8px 0 0;border:1px solid var(--border);border-bottom:none;cursor:pointer;user-select:none;}
+.subpattern-header:hover{background:#1e2130;}
+.subpattern-name{font-size:12px;font-weight:700;flex:1;color:var(--accent2);}
+.subpattern-count{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);}
+.chevron{font-size:9px;color:var(--muted);transition:transform .2s;}
+.subpattern.collapsed .chevron{transform:rotate(-90deg);}
+.subpattern.collapsed .problem-list{display:none;}
+/* PROBLEM LIST */
+.problem-list{border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;}
+.problem-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer;}
+.problem-row:last-child{border-bottom:none;}
+.problem-row:hover{background:var(--surface2);}
+.problem-row.done{opacity:.5;}
+.problem-row.done .problem-name{text-decoration:line-through;}
+.problem-row.hidden{display:none;}
+.problem-check{width:15px;height:15px;border:1.5px solid var(--border);border-radius:4px;flex-shrink:0;cursor:pointer;background:transparent;appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.problem-check:checked{background:var(--accent);border-color:var(--accent);}
+.problem-check:checked::after{content:'✓';color:white;font-size:9px;font-weight:700;line-height:1;}
+.problem-num{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);width:32px;flex-shrink:0;}
+.problem-name{font-size:12px;flex:1;font-weight:500;}
+.imp-badge{font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+.imp-S{background:rgba(248,113,113,.15);color:var(--s-color);}
+.imp-A{background:rgba(251,191,36,.15);color:var(--a-color);}
+.imp-B{background:rgba(79,195,247,.15);color:var(--b-color);}
+.diff-badge{font-size:9px;font-weight:700;padding:1px 7px;border-radius:20px;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+.diff-E{background:rgba(74,222,128,.12);color:var(--green);}
+.diff-M{background:rgba(251,191,36,.12);color:var(--amber);}
+.diff-H{background:rgba(248,113,113,.12);color:var(--red);}
+.lc-link{font-size:10px;color:var(--muted);text-decoration:none;font-family:'JetBrains Mono',monospace;transition:color .15s;white-space:nowrap;}
+.lc-link:hover{color:var(--accent2);}
+.tejas-badge{font-size:8px;background:rgba(74,222,128,.15);color:var(--green);border-radius:20px;padding:1px 6px;font-weight:700;flex-shrink:0;}
+.contest-badge{font-size:8px;background:rgba(124,106,255,.15);color:var(--accent);border-radius:20px;padding:1px 6px;font-weight:700;flex-shrink:0;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+@media(max-width:768px){.layout{grid-template-columns:1fr;}.sidebar{display:none;}.header-stats .stat-pill:nth-child(n+4){display:none;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">FAANG·420 · ULTIMATE</div>
+  <div class="header-stats">
+    <div class="stat-pill"><span class="stat-dot" style="background:var(--green)"></span><span id="easy-count">0</span> easy</div>
+    <div class="stat-pill"><span class="stat-dot" style="background:var(--amber)"></span><span id="med-count">0</span> med</div>
+    <div class="stat-pill"><span class="stat-dot" style="background:var(--red)"></span><span id="hard-count">0</span> hard</div>
+    <div class="stat-pill"><span class="stat-dot" style="background:var(--s-color)"></span><span id="s-done">0</span>/<span id="s-total">0</span> S-tier</div>
+    <div class="overall-bar"><div class="overall-fill" id="overall-fill" style="width:0%"></div></div>
+    <span class="overall-pct"><span id="overall-done">0</span>/420</span>
+  </div>
+</div>
+<div class="controls">
+  <input class="search-box" type="text" id="search" placeholder="Search problems..." oninput="applyFilters()">
+  <button class="filter-btn" id="f-easy" onclick="toggleFilter('easy')">Easy</button>
+  <button class="filter-btn" id="f-medium" onclick="toggleFilter('medium')">Medium</button>
+  <button class="filter-btn" id="f-hard" onclick="toggleFilter('hard')">Hard</button>
+  <button class="filter-btn" id="f-S" onclick="toggleFilter('S')">S — Must Solve</button>
+  <button class="filter-btn" id="f-A" onclick="toggleFilter('A')">A — High</button>
+  <button class="filter-btn" id="f-solved" onclick="toggleFilter('solved')">Solved</button>
+  <button class="filter-btn" id="f-unsolved" onclick="toggleFilter('unsolved')">Unsolved</button>
+  <button class="reset-btn" onclick="resetAll()">Reset</button>
+</div>
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main" id="main"></div>
+</div>
+<script>
+// Tejas solved (from LeetCode screenshots)
+const TEJAS=new Set([1,3,9,13,14,20,21,26,27,28,35,66,67,69,70,83,88,94,112,118,121,125,136,141,144,145,160,169,190,191,202,203,205,206,209,217,219,222,225,226,231,232,234,242,258,263,268,278,283,290,292,326,342,424,581,674,904,978,1234,1493,1658,2401]);
+// Contest-type combo problems
+const CONTEST=new Set([1011,875,2187,410,1552,632,502,857,295,480,1235,1751,329,980,2203]);
+
+// FORMAT: [lcNum, "Name", "E|M|H", "S|A|B"]
+// Problems ordered Easy→Medium→Hard within each sub-pattern
+// S = Must Solve (appear 70%+ interviews), A = High (40-70%), B = Good to Know (20-40%)
+const PATTERNS=[
+{id:1,name:"Sliding Window",why:"~12% of interviews. You're already here — finish it.",subs:[
+  {name:"A — Variable Window (Core)",problems:[
+    [674,"Longest Continuous Increasing Subarray","E","S"],
+    [1493,"Longest Subarray of 1s After Deleting One","M","S"],
+    [3,"Longest Substring Without Repeating Chars","M","S"],
+    [424,"Longest Repeating Character Replacement","M","S"],
+    [1004,"Max Consecutive Ones III","M","S"],
+    [340,"Longest Substring with K Distinct Chars","M","S"],
+    [2401,"Longest Nice Subarray","M","A"],
+    [1695,"Maximum Erasure Value","M","A"],
+    [1838,"Frequency of the Most Frequent Element","M","A"],
+  ]},
+  {name:"B — Minimum Window",problems:[
+    [209,"Minimum Size Subarray Sum","M","S"],
+    [1658,"Minimum Operations to Reduce X to Zero","M","S"],
+    [76,"Minimum Window Substring","H","S"],
+    [727,"Minimum Window Subsequence","H","S"],
+    [862,"Shortest Subarray with Sum at Least K","H","B"],
+  ]},
+  {name:"C — Frequency / Anagram Window",problems:[
+    [567,"Permutation in String","M","S"],
+    [438,"Find All Anagrams in a String","M","S"],
+    [930,"Binary Subarrays With Sum","M","A"],
+    [1248,"Count Number of Nice Subarrays","M","A"],
+    [992,"Subarrays with K Different Integers","H","S"],
+    [1358,"Substrings Containing All Three Characters","M","A"],
+  ]},
+  {name:"D — Fixed Window",problems:[
+    [643,"Maximum Average Subarray I","E","A"],
+    [1423,"Maximum Points from Cards","M","S"],
+    [2461,"Max Sum of Distinct Subarrays Length K","M","A"],
+    [1052,"Grumpy Bookstore Owner","M","B"],
+  ]},
+  {name:"E — Advanced / Hard Window",problems:[
+    [239,"Sliding Window Maximum","H","S"],
+    [904,"Fruit Into Baskets","M","A"],
+    [581,"Shortest Unsorted Continuous Subarray","M","A"],
+    [689,"Max Sum of 3 Non-Overlapping Subarrays","H","B"],
+  ]},
+]},
+
+{id:2,name:"Two Pointers",why:"~10% of interviews. Fast to learn, high ROI.",subs:[
+  {name:"A — Pair / Two Sum Variants",problems:[
+    [1099,"Two Sum Less Than K","E","A"],
+    [167,"Two Sum II Input Array Is Sorted","M","S"],
+    [11,"Container With Most Water","M","S"],
+    [42,"Trapping Rain Water","H","S"],
+  ]},
+  {name:"B — Triplet / Quad",problems:[
+    [15,"3Sum","M","S"],
+    [16,"3Sum Closest","M","S"],
+    [259,"3Sum Smaller","M","A"],
+    [18,"4Sum","M","A"],
+    [454,"4Sum II","M","B"],
+  ]},
+  {name:"C — Partition / Rearrange",problems:[
+    [283,"Move Zeroes","E","S"],
+    [27,"Remove Element","E","S"],
+    [26,"Remove Duplicates from Sorted Array","E","S"],
+    [977,"Squares of a Sorted Array","E","A"],
+    [75,"Sort Colors","M","S"],
+    [80,"Remove Duplicates Sorted Array II","M","A"],
+    [86,"Partition List","M","A"],
+  ]},
+  {name:"D — Optimization / String",problems:[
+    [125,"Valid Palindrome","E","S"],
+    [680,"Valid Palindrome II","E","A"],
+    [392,"Is Subsequence","E","S"],
+    [881,"Boats to Save People","M","A"],
+    [31,"Next Permutation","M","A"],
+    [611,"Valid Triangle Number","M","B"],
+  ]},
+]},
+
+{id:3,name:"Prefix Sum & Kadane's",why:"Subarray sum = prefix sum. Kadane = must know.",subs:[
+  {name:"A — Kadane's Algorithm (Explicit Pattern)",problems:[
+    [53,"Maximum Subarray (Kadane's)","M","S"],
+    [918,"Maximum Sum Circular Subarray","M","S"],
+    [152,"Maximum Product Subarray","M","S"],
+    [2606,"Find the Substring With Maximum Cost","M","A"],
+    [1186,"Maximum Subarray Sum with One Deletion","M","A"],
+  ]},
+  {name:"B — Basic Prefix Sum",problems:[
+    [1480,"Running Sum of 1D Array","E","S"],
+    [724,"Find Pivot Index","E","S"],
+    [303,"Range Sum Query Immutable","E","S"],
+    [238,"Product of Array Except Self","M","S"],
+    [643,"Maximum Average Subarray I","E","A"],
+  ]},
+  {name:"C — Prefix + HashMap (Core Pattern)",problems:[
+    [560,"Subarray Sum Equals K","M","S"],
+    [525,"Contiguous Array","M","S"],
+    [523,"Continuous Subarray Sum","M","S"],
+    [974,"Subarray Sums Divisible by K","M","S"],
+    [1124,"Longest Well-Performing Interval","M","A"],
+    [1542,"Longest Awesome Substring","H","B"],
+  ]},
+  {name:"D — Matrix Prefix Sum",problems:[
+    [304,"Range Sum Query 2D Immutable","M","S"],
+    [221,"Maximal Square","M","S"],
+    [1277,"Count Square Submatrices with All Ones","M","A"],
+    [1074,"Number of Submatrices That Sum to Target","H","A"],
+    [363,"Max Sum of Rectangle No Larger Than K","H","B"],
+  ]},
+  {name:"E — Difference Array",problems:[
+    [1094,"Car Pooling","M","S"],
+    [1109,"Corporate Flight Bookings","M","A"],
+    [370,"Range Addition","M","A"],
+    [2406,"Divide Intervals Into Min Number of Groups","M","B"],
+  ]},
+]},
+
+{id:4,name:"HashMap & Frequency",why:"Every interview has 1-2 hashmap Qs. Build this reflex.",subs:[
+  {name:"A — Counting / Frequency",problems:[
+    [242,"Valid Anagram","E","S"],
+    [387,"First Unique Character in String","E","S"],
+    [169,"Majority Element","E","S"],
+    [229,"Majority Element II","M","S"],
+    [347,"Top K Frequent Elements","M","S"],
+    [451,"Sort Characters by Frequency","M","A"],
+  ]},
+  {name:"B — Grouping / Streak",problems:[
+    [49,"Group Anagrams","M","S"],
+    [128,"Longest Consecutive Sequence","M","S"],
+    [205,"Isomorphic Strings","E","A"],
+    [290,"Word Pattern","E","A"],
+    [249,"Group Shifted Strings","M","A"],
+    [187,"Repeated DNA Sequences","M","A"],
+  ]},
+  {name:"C — Design HashMap / Cache",problems:[
+    [146,"LRU Cache","M","S"],
+    [380,"Insert Delete GetRandom O1","M","S"],
+    [706,"Design HashMap","E","A"],
+    [895,"Maximum Frequency Stack","H","A"],
+    [432,"All O one Data Structure","H","B"],
+  ]},
+  {name:"D — Sequence / Pattern",problems:[
+    [438,"Find All Anagrams in a String","M","S"],
+    [409,"Longest Palindrome","E","A"],
+    [1189,"Maximum Number of Balloons","E","A"],
+    [2352,"Equal Row and Column Pairs","M","A"],
+    [791,"Custom Sort String","M","B"],
+  ]},
+]},
+
+{id:5,name:"Binary Search",why:"Asked in almost every company. Zero bugs tolerated.",subs:[
+  {name:"A — Classic Binary Search",problems:[
+    [704,"Binary Search","E","S"],
+    [35,"Search Insert Position","E","S"],
+    [278,"First Bad Version","E","S"],
+    [69,"Sqrt(x)","E","S"],
+    [374,"Guess Number Higher or Lower","E","A"],
+  ]},
+  {name:"B — Boundary Search",problems:[
+    [34,"Find First and Last Position in Sorted Array","M","S"],
+    [162,"Find Peak Element","M","S"],
+    [153,"Find Minimum in Rotated Sorted Array","M","S"],
+    [852,"Peak Index in Mountain Array","M","A"],
+    [154,"Find Minimum in Rotated Sorted Array II","H","A"],
+  ]},
+  {name:"C — Rotated Array",problems:[
+    [33,"Search in Rotated Sorted Array","M","S"],
+    [81,"Search in Rotated Sorted Array II","M","A"],
+    [4,"Median of Two Sorted Arrays","H","S"],
+  ]},
+  {name:"D — Binary Search on Answer (Most Important)",problems:[
+    [875,"Koko Eating Bananas","M","S"],
+    [1011,"Capacity to Ship Packages Within D Days","M","S"],
+    [2187,"Minimum Time to Complete Trips","M","S"],
+    [410,"Split Array Largest Sum","H","S"],
+    [1870,"Minimum Speed to Arrive on Time","M","S"],
+    [1482,"Minimum Days to Make m Bouquets","M","A"],
+    [1552,"Magnetic Force Between Two Balls","M","A"],
+    [774,"Minimize Max Distance to Gas Station","H","A"],
+  ]},
+  {name:"E — Advanced Binary Search",problems:[
+    [658,"Find K Closest Elements","M","A"],
+    [378,"Kth Smallest in Sorted Matrix","M","A"],
+    [1268,"Search Suggestions System","M","A"],
+    [719,"Find K-th Smallest Pair Distance","H","B"],
+    [2300,"Successful Pairs of Spells and Potions","M","B"],
+  ]},
+]},
+
+{id:6,name:"Fast & Slow Pointer / Linked List",why:"Linked list cycle = guaranteed in every company.",subs:[
+  {name:"A — Cycle Detection",problems:[
+    [141,"Linked List Cycle","E","S"],
+    [202,"Happy Number","E","S"],
+    [142,"Linked List Cycle II","M","S"],
+    [287,"Find the Duplicate Number","M","S"],
+    [457,"Circular Array Loop","M","A"],
+  ]},
+  {name:"B — Middle / Reorder / Split",problems:[
+    [876,"Middle of the Linked List","E","S"],
+    [234,"Palindrome Linked List","E","S"],
+    [206,"Reverse Linked List","E","S"],
+    [19,"Remove Nth Node From End of List","M","S"],
+    [143,"Reorder List","M","S"],
+    [328,"Odd Even Linked List","M","A"],
+    [24,"Swap Nodes in Pairs","M","A"],
+  ]},
+  {name:"C — Missing / Duplicate Detection",problems:[
+    [268,"Missing Number","E","S"],
+    [448,"Find All Numbers Disappeared in Array","E","A"],
+    [442,"Find All Duplicates in Array","M","A"],
+    [645,"Set Mismatch","E","A"],
+    [41,"First Missing Positive","H","A"],
+  ]},
+]},
+
+{id:7,name:"Trees / Binary Tree / BST",why:"Every company asks trees. You have a head start!",subs:[
+  {name:"A — Traversal (Your foundation)",problems:[
+    [94,"Binary Tree Inorder Traversal","E","S"],
+    [144,"Binary Tree Preorder Traversal","E","S"],
+    [145,"Binary Tree Postorder Traversal","E","S"],
+    [226,"Invert Binary Tree","E","S"],
+    [102,"Binary Tree Level Order Traversal","M","S"],
+    [103,"Binary Tree Zigzag Level Order Traversal","M","S"],
+    [199,"Binary Tree Right Side View","M","S"],
+  ]},
+  {name:"B — Depth / Height / Diameter",problems:[
+    [104,"Maximum Depth of Binary Tree","E","S"],
+    [543,"Diameter of Binary Tree","E","S"],
+    [110,"Balanced Binary Tree","E","S"],
+    [222,"Count Complete Tree Nodes","E","A"],
+    [111,"Minimum Depth of Binary Tree","E","A"],
+    [662,"Maximum Width of Binary Tree","M","A"],
+  ]},
+  {name:"C — Path Problems",problems:[
+    [112,"Path Sum","E","S"],
+    [113,"Path Sum II","M","S"],
+    [437,"Path Sum III","M","A"],
+    [129,"Sum Root to Leaf Numbers","M","A"],
+    [124,"Binary Tree Maximum Path Sum","H","S"],
+  ]},
+  {name:"D — BST Operations",problems:[
+    [700,"Search in a Binary Search Tree","E","A"],
+    [98,"Validate Binary Search Tree","M","S"],
+    [230,"Kth Smallest Element in a BST","M","S"],
+    [235,"Lowest Common Ancestor of BST","M","S"],
+    [236,"Lowest Common Ancestor of Binary Tree","M","S"],
+    [538,"Convert BST to Greater Tree","M","A"],
+    [701,"Insert into a Binary Search Tree","M","A"],
+  ]},
+  {name:"E — Tree Construction / Advanced",problems:[
+    [105,"Construct Tree from Preorder and Inorder","M","S"],
+    [114,"Flatten Binary Tree to Linked List","M","S"],
+    [116,"Populating Next Right Pointers","M","A"],
+    [106,"Construct Tree from Inorder and Postorder","M","A"],
+    [297,"Serialize and Deserialize Binary Tree","H","S"],
+  ]},
+]},
+
+{id:8,name:"Dynamic Programming",why:"Hardest pattern. Highest weight in FAANG. Do NOT rush.",subs:[
+  {name:"A — 1D DP (Always Start Here)",problems:[
+    [70,"Climbing Stairs","E","S"],
+    [746,"Min Cost Climbing Stairs","E","S"],
+    [198,"House Robber","M","S"],
+    [213,"House Robber II","M","S"],
+    [740,"Delete and Earn","M","A"],
+    [2140,"Solving Questions With Brainpower","M","A"],
+    [91,"Decode Ways","M","S"],
+  ]},
+  {name:"B — Stock DP (6-problem Series — Must Do All)",problems:[
+    [121,"Best Time to Buy and Sell Stock","E","S"],
+    [122,"Best Time to Buy and Sell Stock II","M","S"],
+    [309,"Best Time to Buy and Sell Stock with Cooldown","M","S"],
+    [714,"Best Time to Buy and Sell Stock with Fee","M","S"],
+    [123,"Best Time to Buy and Sell Stock III","H","S"],
+    [188,"Best Time to Buy and Sell Stock IV","H","A"],
+  ]},
+  {name:"C — Knapsack (Critical for OAs)",problems:[
+    [416,"Partition Equal Subset Sum","M","S"],
+    [322,"Coin Change","M","S"],
+    [518,"Coin Change II","M","S"],
+    [494,"Target Sum","M","S"],
+    [1049,"Last Stone Weight II","M","A"],
+    [474,"Ones and Zeroes","M","A"],
+    [879,"Profitable Schemes","H","B"],
+  ]},
+  {name:"D — Subsequence DP",problems:[
+    [300,"Longest Increasing Subsequence","M","S"],
+    [1143,"Longest Common Subsequence","M","S"],
+    [516,"Longest Palindromic Subsequence","M","S"],
+    [392,"Is Subsequence","E","S"],
+    [673,"Number of Longest Increasing Subsequences","M","A"],
+    [1092,"Shortest Common Supersequence","H","A"],
+  ]},
+  {name:"E — Palindrome / Word DP",problems:[
+    [647,"Palindromic Substrings","M","S"],
+    [5,"Longest Palindromic Substring","M","S"],
+    [139,"Word Break","M","S"],
+    [140,"Word Break II","H","A"],
+    [1048,"Longest String Chain","M","A"],
+  ]},
+  {name:"F — Grid DP",problems:[
+    [62,"Unique Paths","M","S"],
+    [63,"Unique Paths II","M","S"],
+    [64,"Minimum Path Sum","M","S"],
+    [221,"Maximal Square","M","S"],
+    [120,"Triangle","M","A"],
+    [931,"Minimum Falling Path Sum","M","A"],
+    [174,"Dungeon Game","H","B"],
+  ]},
+  {name:"G — String DP (Hard but Important)",problems:[
+    [72,"Edit Distance","M","S"],
+    [583,"Delete Operation for Two Strings","M","A"],
+    [97,"Interleaving String","H","A"],
+    [115,"Distinct Subsequences","H","A"],
+    [132,"Palindrome Partitioning II","H","A"],
+  ]},
+  {name:"H — Interval / Hard DP (FAANG Final Rounds)",problems:[
+    [312,"Burst Balloons","H","S"],
+    [1547,"Minimum Cost to Cut a Stick","H","A"],
+    [1039,"Minimum Score Triangulation of Polygon","M","A"],
+    [10,"Regular Expression Matching","H","A"],
+    [514,"Freedom Trail","H","B"],
+  ]},
+]},
+
+{id:9,name:"Heap / Priority Queue",why:"Top-K and streaming median — common in product OAs.",subs:[
+  {name:"A — Top-K Elements (Most Common)",problems:[
+    [703,"Kth Largest Element in a Stream","E","A"],
+    [215,"Kth Largest Element in an Array","M","S"],
+    [973,"K Closest Points to Origin","M","S"],
+    [692,"Top K Frequent Words","M","S"],
+    [347,"Top K Frequent Elements","M","S"],
+    [1337,"The K Weakest Rows in a Matrix","E","B"],
+  ]},
+  {name:"B — Greedy + Heap",problems:[
+    [621,"Task Scheduler","M","S"],
+    [1642,"Furthest Building You Can Reach","M","A"],
+    [2542,"Maximum Subsequence Score","M","A"],
+    [2462,"Total Cost to Hire K Workers","M","A"],
+    [871,"Minimum Number of Refueling Stops","H","A"],
+    [857,"Minimum Cost to Hire K Workers","H","B"],
+  ]},
+  {name:"C — K-Way Merge",problems:[
+    [23,"Merge K Sorted Lists","H","S"],
+    [373,"Find K Pairs with Smallest Sums","M","A"],
+    [632,"Smallest Range Covering Elements from K Lists","H","A"],
+    [786,"K-th Smallest Prime Fraction","M","B"],
+  ]},
+  {name:"D — Two Heap / Median",problems:[
+    [295,"Find Median From Data Stream","H","S"],
+    [767,"Reorganize String","M","S"],
+    [480,"Sliding Window Median","H","A"],
+    [502,"IPO","H","B"],
+    [1675,"Minimize Deviation in Array","H","B"],
+  ]},
+]},
+
+{id:10,name:"Backtracking",why:"Permutations/subsets — every mid-level interview.",subs:[
+  {name:"A — Subsets (Start Here)",problems:[
+    [78,"Subsets","M","S"],
+    [90,"Subsets II","M","S"],
+    [39,"Combination Sum","M","S"],
+    [40,"Combination Sum II","M","S"],
+    [216,"Combination Sum III","M","A"],
+    [77,"Combinations","M","A"],
+  ]},
+  {name:"B — Permutations",problems:[
+    [46,"Permutations","M","S"],
+    [47,"Permutations II","M","S"],
+    [22,"Generate Parentheses","M","S"],
+    [784,"Letter Case Permutation","M","A"],
+    [60,"Permutation Sequence","H","A"],
+  ]},
+  {name:"C — String / Partition",problems:[
+    [131,"Palindrome Partitioning","M","S"],
+    [17,"Letter Combinations of a Phone Number","M","S"],
+    [93,"Restore IP Addresses","M","S"],
+    [79,"Word Search","M","S"],
+    [698,"Partition to K Equal Sum Subsets","M","A"],
+    [1593,"Split String Into Max Unique Substrings","M","B"],
+  ]},
+  {name:"D — Hard Puzzles",problems:[
+    [51,"N-Queens","H","S"],
+    [37,"Sudoku Solver","H","A"],
+    [212,"Word Search II","H","A"],
+    [526,"Beautiful Arrangement","M","B"],
+    [1239,"Max Length Concatenated String Unique Chars","M","B"],
+  ]},
+]},
+
+{id:11,name:"Greedy",why:"Simple but needs correct proof. Common in OA screening.",subs:[
+  {name:"A — Jump / Reachability",problems:[
+    [55,"Jump Game","M","S"],
+    [45,"Jump Game II","M","S"],
+    [1306,"Jump Game III","M","A"],
+    [1696,"Jump Game VI","M","A"],
+    [1345,"Jump Game IV","H","B"],
+  ]},
+  {name:"B — Interval Greedy",problems:[
+    [435,"Non-Overlapping Intervals","M","S"],
+    [452,"Minimum Arrows to Burst Balloons","M","S"],
+    [646,"Maximum Length of Pair Chain","M","A"],
+    [1024,"Video Stitching","M","A"],
+    [406,"Queue Reconstruction by Height","M","S"],
+    [1326,"Min Taps to Water a Garden","H","B"],
+  ]},
+  {name:"C — Greedy String / Digit",problems:[
+    [402,"Remove K Digits","M","S"],
+    [763,"Partition Labels","M","S"],
+    [316,"Remove Duplicate Letters","M","S"],
+    [921,"Minimum Add to Make Parentheses Valid","M","A"],
+    [678,"Valid Parenthesis String","M","A"],
+  ]},
+  {name:"D — Greedy with Sorting",problems:[
+    [455,"Assign Cookies","E","A"],
+    [1710,"Maximum Units on a Truck","E","A"],
+    [135,"Candy","H","S"],
+    [1029,"Two City Scheduling","M","A"],
+    [2410,"Maximum Matching of Players With Trainers","M","B"],
+  ]},
+]},
+
+{id:12,name:"Monotonic Stack",why:"High ROI pattern. Google/Microsoft hard rounds love it.",subs:[
+  {name:"A — Next Greater Element (Core)",problems:[
+    [496,"Next Greater Element I","E","S"],
+    [739,"Daily Temperatures","M","S"],
+    [503,"Next Greater Element II","M","S"],
+    [1019,"Next Greater Node In Linked List","M","A"],
+    [2454,"Next Greater Element IV","H","B"],
+  ]},
+  {name:"B — Span / Range",problems:[
+    [901,"Online Stock Span","M","S"],
+    [907,"Sum of Subarray Minimums","M","S"],
+    [2104,"Sum of Subarray Ranges","M","A"],
+    [1856,"Maximum Subarray Min-Product","M","A"],
+    [1475,"Final Prices With Special Discount","E","B"],
+  ]},
+  {name:"C — Histogram / Area",problems:[
+    [84,"Largest Rectangle in Histogram","H","S"],
+    [85,"Maximal Rectangle","H","S"],
+    [1793,"Maximum Score of a Good Subarray","M","A"],
+    [962,"Maximum Width Ramp","M","A"],
+    [1438,"Longest Subarray Abs Diff Less Than Limit","M","B"],
+  ]},
+]},
+
+{id:13,name:"Graph BFS / DFS",why:"Largest pattern. Crucial for all FAANG rounds.",subs:[
+  {name:"A — Grid Traversal (Most Common)",problems:[
+    [733,"Flood Fill","E","S"],
+    [200,"Number of Islands","M","S"],
+    [695,"Max Area of Island","M","S"],
+    [994,"Rotting Oranges","M","S"],
+    [417,"Pacific Atlantic Water Flow","M","S"],
+    [130,"Surrounded Regions","M","S"],
+    [1020,"Number of Enclaves","M","A"],
+    [827,"Making A Large Island","H","A"],
+  ]},
+  {name:"B — Connected Components",problems:[
+    [1971,"Find if Path Exists in Graph","E","S"],
+    [547,"Number of Provinces","M","S"],
+    [133,"Clone Graph","M","S"],
+    [785,"Is Graph Bipartite","M","A"],
+    [886,"Possible Bipartition","M","A"],
+    [399,"Evaluate Division","M","A"],
+  ]},
+  {name:"C — Shortest Path BFS",problems:[
+    [1091,"Shortest Path in Binary Matrix","M","S"],
+    [752,"Open the Lock","M","A"],
+    [433,"Minimum Genetic Mutation","M","A"],
+    [127,"Word Ladder","H","S"],
+    [909,"Snakes and Ladders","M","B"],
+    [2045,"Second Minimum Time to Reach Destination","H","B"],
+  ]},
+  {name:"D — Topological Sort (Must Know)",problems:[
+    [207,"Course Schedule","M","S"],
+    [210,"Course Schedule II","M","S"],
+    [310,"Minimum Height Trees","M","A"],
+    [269,"Alien Dictionary","H","S"],
+    [444,"Sequence Reconstruction","M","A"],
+    [1466,"Reorder Routes to Lead to City Zero","M","A"],
+  ]},
+  {name:"E — Weighted Graph / Dijkstra",problems:[
+    [743,"Network Delay Time","M","S"],
+    [787,"Cheapest Flights Within K Stops","M","S"],
+    [1631,"Path With Minimum Effort","M","S"],
+    [1514,"Path with Maximum Probability","M","A"],
+    [778,"Swim in Rising Water","H","A"],
+    [2642,"Design Graph With Shortest Path Calculator","H","B"],
+  ]},
+  {name:"F — Advanced Graph (Contest + FAANG Final)",problems:[
+    [329,"Longest Increasing Path in a Matrix","H","S"],
+    [980,"Unique Paths III","H","A"],
+    [2203,"Minimum Weighted Subgraph With Required Paths","H","B"],
+    [1203,"Sort Items by Groups Respecting Dependencies","H","B"],
+  ]},
+]},
+
+{id:14,name:"Union Find (DSU)",why:"Connectivity problems — elegant O(alpha) solution.",subs:[
+  {name:"A — Connected Components",problems:[
+    [547,"Number of Provinces","M","S"],
+    [721,"Accounts Merge","M","S"],
+    [1319,"Operations to Make Network Connected","M","A"],
+    [1202,"Smallest String With Swaps","M","A"],
+    [990,"Satisfiability of Equality Equations","M","A"],
+  ]},
+  {name:"B — Cycle Detection",problems:[
+    [684,"Redundant Connection","M","S"],
+    [261,"Graph Valid Tree","M","S"],
+    [1579,"Remove Max Edges to Keep Graph Traversable","H","A"],
+    [685,"Redundant Connection II","H","A"],
+  ]},
+  {name:"C — Grid Union Find",problems:[
+    [959,"Regions Cut By Slashes","M","A"],
+    [305,"Number of Islands II","H","A"],
+    [803,"Bricks Falling When Hit","H","B"],
+  ]},
+]},
+
+{id:15,name:"Merge Intervals",why:"Scheduling — very common at product companies.",subs:[
+  {name:"A — Core Interval Problems",problems:[
+    [252,"Meeting Rooms","E","S"],
+    [56,"Merge Intervals","M","S"],
+    [57,"Insert Interval","M","S"],
+    [986,"Interval List Intersections","M","S"],
+    [253,"Meeting Rooms II","M","S"],
+    [1288,"Remove Covered Intervals","M","A"],
+  ]},
+  {name:"B — Interval Scheduling + DP",problems:[
+    [435,"Non-Overlapping Intervals","M","S"],
+    [452,"Minimum Arrows to Burst Balloons","M","S"],
+    [1235,"Maximum Profit in Job Scheduling","H","S"],
+    [2054,"Two Best Non-Overlapping Events","M","A"],
+    [1751,"Max Events That Can Be Attended II","H","A"],
+  ]},
+  {name:"C — Sweep Line",problems:[
+    [218,"The Skyline Problem","H","A"],
+    [2251,"Number of Flowers in Full Bloom","H","A"],
+    [732,"My Calendar III","H","B"],
+    [1854,"Maximum Population Year","E","B"],
+  ]},
+]},
+
+{id:16,name:"Trie / Prefix Tree",why:"Autocomplete, dictionary — Google, Microsoft.",subs:[
+  {name:"A — Basic Trie",problems:[
+    [208,"Implement Trie Prefix Tree","M","S"],
+    [211,"Design Add and Search Words Data Structure","M","S"],
+    [648,"Replace Words","M","A"],
+    [677,"Map Sum Pairs","M","A"],
+    [1268,"Search Suggestions System","M","S"],
+  ]},
+  {name:"B — Advanced Trie",problems:[
+    [212,"Word Search II","H","S"],
+    [421,"Maximum XOR of Two Numbers in Array","M","A"],
+    [745,"Prefix and Suffix Search","H","B"],
+    [336,"Palindrome Pairs","H","B"],
+    [1707,"Maximum XOR With Element From Array","H","B"],
+  ]},
+]},
+
+{id:17,name:"Math & Bit Manipulation",why:"Small pattern but shows up in OA screening.",subs:[
+  {name:"A — Bit Tricks",problems:[
+    [136,"Single Number","E","S"],
+    [191,"Number of 1 Bits","E","S"],
+    [190,"Reverse Bits","E","S"],
+    [338,"Counting Bits","E","S"],
+    [231,"Power of Two","E","A"],
+    [137,"Single Number II","M","A"],
+    [371,"Sum of Two Integers","M","A"],
+  ]},
+  {name:"B — Math / Number Theory",problems:[
+    [50,"Pow(x, n)","M","S"],
+    [204,"Count Primes (Sieve)","M","S"],
+    [1979,"Find Greatest Common Divisor of Array","E","A"],
+    [365,"Water and Jug Problem","M","A"],
+    [1492,"The kth Factor of n","M","B"],
+  ]},
+]},
+
+{id:18,name:"Segment Tree / Fenwick Tree",why:"Rare but appears in competitive prog and senior roles.",subs:[
+  {name:"A — Range Queries",problems:[
+    [307,"Range Sum Query Mutable","M","S"],
+    [315,"Count of Smaller Numbers After Self","H","S"],
+    [1649,"Create Sorted Array Through Instructions","H","A"],
+  ]},
+  {name:"B — Advanced Range",problems:[
+    [493,"Reverse Pairs","H","A"],
+    [327,"Count of Range Sum","H","A"],
+    [699,"Falling Squares","H","B"],
+    [308,"Range Sum Query 2D Mutable","H","B"],
+  ]},
+]},
+];
+
+const STORAGE_KEY='faang420_ultimate_tejas';
+function loadState(){
+  try{const r=localStorage.getItem(STORAGE_KEY);if(r)return JSON.parse(r);}catch(e){}
+  const s={};
+  PATTERNS.forEach(p=>p.subs.forEach(sub=>sub.problems.forEach(([n])=>{s[n]=TEJAS.has(n);})));
+  return s;
+}
+function saveState(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}catch(e){}}
+let state=loadState();
+let activeFilters=new Set();
+let searchTerm='';
+
+function render(){renderSidebar();renderMain();updateStats();}
+
+function renderSidebar(){
+  const sb=document.getElementById('sidebar');
+  sb.innerHTML=PATTERNS.map(p=>{
+    const total=p.subs.reduce((a,s)=>a+s.problems.length,0);
+    const done=p.subs.reduce((a,s)=>a+s.problems.filter(([n])=>state[n]).length,0);
+    const pct=total?Math.round(done/total*100):0;
+    return `<div class="sidebar-item" id="sb-${p.id}" onclick="scrollToPattern(${p.id})">
+      <span class="sidebar-num">${String(p.id).padStart(2,'0')}</span>
+      <span class="sidebar-name">${p.name}</span>
+      <div class="sidebar-progress">
+        <span class="sidebar-count">${done}/${total}</span>
+        <div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function slugify(n){return n.toLowerCase().replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-');}
+
+function shouldHide(num,name,diff,imp,solved){
+  if(!activeFilters.size&&!searchTerm)return false;
+  let pass=true;
+  if(activeFilters.size){
+    const mD=(activeFilters.has('easy')&&diff==='E')||(activeFilters.has('medium')&&diff==='M')||(activeFilters.has('hard')&&diff==='H');
+    const mI=(activeFilters.has('S')&&imp==='S')||(activeFilters.has('A')&&imp==='A');
+    const mSolv=activeFilters.has('solved')&&solved;
+    const mUnsolv=activeFilters.has('unsolved')&&!solved;
+    const hD=activeFilters.has('easy')||activeFilters.has('medium')||activeFilters.has('hard');
+    const hI=activeFilters.has('S')||activeFilters.has('A');
+    const hS=activeFilters.has('solved')||activeFilters.has('unsolved');
+    let checks=[];
+    if(hD)checks.push(mD);
+    if(hI)checks.push(mI);
+    if(hS)checks.push(mSolv||mUnsolv);
+    pass=checks.length?checks.every(Boolean):true;
+  }
+  if(searchTerm){const q=searchTerm.toLowerCase();pass=pass&&(name.toLowerCase().includes(q)||String(num).includes(q));}
+  return !pass;
+}
+
+function renderMain(){
+  const main=document.getElementById('main');
+  main.innerHTML=PATTERNS.map(p=>{
+    const total=p.subs.reduce((a,s)=>a+s.problems.length,0);
+    const done=p.subs.reduce((a,s)=>a+s.problems.filter(([n])=>state[n]).length,0);
+    const pct=total?Math.round(done/total*100):0;
+    const subsHtml=p.subs.map((s,si)=>{
+      const rows=s.problems.map(([num,name,diff,imp])=>{
+        const checked=state[num]?'checked':'';
+        const doneC=state[num]?'done':'';
+        const hid=shouldHide(num,name,diff,imp,state[num])?'hidden':'';
+        const tBadge=TEJAS.has(num)?'<span class="tejas-badge">★ solved</span>':'';
+        const cBadge=CONTEST.has(num)?'<span class="contest-badge">contest</span>':'';
+        return `<div class="problem-row ${doneC} ${hid}" data-num="${num}" data-diff="${diff}" data-imp="${imp}" data-solved="${state[num]?1:0}" onclick="toggle(${num},this)">
+          <input type="checkbox" class="problem-check" ${checked} onclick="event.stopPropagation();toggle(${num},this.closest('.problem-row'))">
+          <span class="problem-num">#${num}</span>
+          <span class="problem-name">${name}</span>
+          ${tBadge}${cBadge}
+          <span class="imp-badge imp-${imp}">${imp}</span>
+          <span class="diff-badge diff-${diff}">${diff}</span>
+          <a class="lc-link" href="https://leetcode.com/problems/${slugify(name)}/" target="_blank" onclick="event.stopPropagation()">LC ↗</a>
+        </div>`;
+      }).join('');
+      return `<div class="subpattern" id="sub-${p.id}-${si}">
+        <div class="subpattern-header" onclick="toggleSub(${p.id},${si})">
+          <span class="subpattern-name">${s.name}</span>
+          <span class="subpattern-count">${s.problems.length} problems</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="problem-list">${rows}</div>
+      </div>`;
+    }).join('');
+    return `<div class="pattern-section" id="p-${p.id}">
+      <div class="pattern-header">
+        <div class="pattern-badge">${p.id}</div>
+        <div style="flex:1">
+          <div class="pattern-title">${p.name}</div>
+          <div class="pattern-why">${p.why}</div>
+        </div>
+        <div class="pattern-meta">
+          <span class="pattern-total">${done}/${total}</span>
+          <div class="pattern-bar-wrap"><div class="pattern-bar-fill" id="pbar-${p.id}" style="width:${pct}%"></div></div>
+          <span class="pattern-pct" id="ppct-${p.id}">${pct}%</span>
+        </div>
+      </div>
+      ${subsHtml}
+    </div>`;
+  }).join('');
+}
+
+function updateStats(){
+  let easy=0,med=0,hard=0,sDone=0,sTotal=0;
+  PATTERNS.forEach(p=>p.subs.forEach(s=>s.problems.forEach(([n,,diff,imp])=>{
+    if(imp==='S')sTotal++;
+    if(!state[n])return;
+    if(diff==='E')easy++;else if(diff==='M')med++;else hard++;
+    if(imp==='S')sDone++;
+  })));
+  const total=easy+med+hard;
+  document.getElementById('easy-count').textContent=easy;
+  document.getElementById('med-count').textContent=med;
+  document.getElementById('hard-count').textContent=hard;
+  document.getElementById('s-done').textContent=sDone;
+  document.getElementById('s-total').textContent=sTotal;
+  document.getElementById('overall-done').textContent=total;
+  document.getElementById('overall-fill').style.width=(total/420*100)+'%';
+}
+
+function toggle(num,row){
+  state[num]=!state[num];
+  saveState(state);
+  row.classList.toggle('done',state[num]);
+  row.setAttribute('data-solved',state[num]?1:0);
+  const cb=row.querySelector('.problem-check');
+  if(cb)cb.checked=state[num];
+  if(shouldHide(num,row.querySelector('.problem-name').textContent,row.dataset.diff,row.dataset.imp,state[num]))row.classList.add('hidden');
+  updatePatternProgress(num);
+  updateStats();
+  renderSidebar();
+}
+
+function updatePatternProgress(num){
+  PATTERNS.forEach(p=>{
+    const all=p.subs.flatMap(s=>s.problems.map(([n])=>n));
+    if(!all.includes(num))return;
+    const total=all.length,done=all.filter(n=>state[n]).length;
+    const pct=total?Math.round(done/total*100):0;
+    const bar=document.getElementById('pbar-'+p.id),pctEl=document.getElementById('ppct-'+p.id);
+    if(bar)bar.style.width=pct+'%';if(pctEl)pctEl.textContent=pct+'%';
+    const hdr=document.querySelector('#p-'+p.id+' .pattern-total');
+    if(hdr)hdr.textContent=done+'/'+total;
+  });
+}
+
+function toggleSub(pid,si){document.getElementById('sub-'+pid+'-'+si)?.classList.toggle('collapsed');}
+function scrollToPattern(id){document.getElementById('p-'+id)?.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.sidebar-item').forEach(e=>e.classList.remove('active'));document.getElementById('sb-'+id)?.classList.add('active');}
+function toggleFilter(f){
+  if(activeFilters.has(f))activeFilters.delete(f);else activeFilters.add(f);
+  document.getElementById('f-'+f).className='filter-btn'+(activeFilters.has(f)?' active-'+f:'');
+  applyFilters();
+}
+function applyFilters(){
+  searchTerm=document.getElementById('search').value.trim();
+  document.querySelectorAll('.problem-row').forEach(row=>{
+    row.classList.toggle('hidden',shouldHide(parseInt(row.dataset.num),row.querySelector('.problem-name').textContent,row.dataset.diff,row.dataset.imp,row.dataset.solved==='1'));
+  });
+}
+function resetAll(){
+  if(!confirm('Reset all progress?'))return;
+  PATTERNS.forEach(p=>p.subs.forEach(s=>s.problems.forEach(([n])=>{state[n]=TEJAS.has(n);})));
+  saveState(state);render();
+}
+
+render();
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const id=e.target.id.replace('p-','');document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));document.getElementById('sb-'+id)?.classList.add('active');}});},{threshold:0.15});
+PATTERNS.forEach(p=>{const el=document.getElementById('p-'+p.id);if(el)obs.observe(el);});
+</script>
+</body>
+</html>
